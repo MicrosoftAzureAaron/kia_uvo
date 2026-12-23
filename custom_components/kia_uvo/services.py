@@ -16,6 +16,7 @@ from hyundai_kia_connect_api import (
     ScheduleChargingClimateRequestOptions,
     WindowRequestOptions,
 )
+import voluptuous as vol
 
 from .const import DOMAIN, OffPeakChargingMode
 from .coordinator import HyundaiKiaConnectDataUpdateCoordinator
@@ -64,6 +65,14 @@ SUPPORTED_SERVICES = (
     SERVICE_SET_NAVIGATION,
     SERVICE_SET_OFF_PEAK_CHARGING,
     SERVICE_CAPTURE_SVM_IMAGE,
+)
+
+CHARGE_LIMIT_SCHEMA = vol.Schema(
+    {
+        vol.Required("ac_limit"): vol.Coerce(int),
+        vol.Required("dc_limit"): vol.Coerce(int),
+    },
+    extra=vol.ALLOW_EXTRA,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -162,16 +171,9 @@ def async_setup_services(hass: HomeAssistant) -> bool:
     async def async_handle_set_charge_limit(call: ServiceCall) -> None:
         coordinator = _get_coordinator_from_device(hass, call)
         vehicle_id = _get_vehicle_id_from_device(hass, call)
-        ac = call.data.get("ac_limit")
-        dc = call.data.get("dc_limit")
-
-        if ac is not None and dc is not None:
-            await coordinator.async_set_charge_limits(vehicle_id, int(ac), int(dc))
-        else:
-            _LOGGER.error(
-                "%s - Unable to set charge limits. Both AC and DC value required, but not provided.",
-                DOMAIN,
-            )
+        await coordinator.async_set_charge_limits(
+            vehicle_id, call.data["ac_limit"], call.data["dc_limit"]
+        )
 
     async def async_handle_set_windows(call: ServiceCall) -> None:
         coordinator = _get_coordinator_from_device(hass, call)
@@ -367,7 +369,12 @@ def async_setup_services(hass: HomeAssistant) -> bool:
     }
 
     for service in SUPPORTED_SERVICES:
-        hass.services.async_register(DOMAIN, service, services[service])
+        hass.services.async_register(
+            DOMAIN,
+            service,
+            services[service],
+            schema=CHARGE_LIMIT_SCHEMA if service == SERVICE_SET_CHARGE_LIMIT else None,
+        )
     return True
 
 

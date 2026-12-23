@@ -223,7 +223,7 @@ set_charge_limits:
         device:
           integration: kia_uvo
     dc_limit:
-      required: false
+      required: true
       example: 50
       default: 90
       selector:
@@ -233,7 +233,7 @@ set_charge_limits:
           step: 10
           unit_of_measurement: "%"
     ac_limit:
-      required: false
+      required: true
       example: 50
       default: 90
       selector:
