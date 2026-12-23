@@ -12,23 +12,61 @@ from custom_components.kia_uvo.const import DOMAIN
 
 def _resolve(
     monkeypatch: pytest.MonkeyPatch,
-    identifiers: list[tuple[str, str]],
+    identifiers: list[tuple[str, str]] | None,
+    vehicle_ids: tuple[str, ...] = ("vehicle-1", "vehicle-2"),
+    device_id: str | None = "device-1",
 ) -> str:
     coordinator = MagicMock()
     coordinator.vehicle_manager.vehicles = {
-        "vehicle-1": MagicMock(),
-        "vehicle-2": MagicMock(),
+        vehicle_id: MagicMock() for vehicle_id in vehicle_ids
     }
     hass = MagicMock()
     hass.data = {DOMAIN: {"config-entry": coordinator}}
 
     registry = MagicMock()
-    registry.async_get.return_value = MagicMock(identifiers=identifiers)
+    registry.async_get.return_value = (
+        None if identifiers is None else MagicMock(identifiers=identifiers)
+    )
     monkeypatch.setattr(services.device_registry, "async_get", lambda _: registry)
 
     call = MagicMock()
-    call.data = {ATTR_DEVICE_ID: "device-1"}
+    call.data = {} if device_id is None else {ATTR_DEVICE_ID: device_id}
     return services._get_vehicle_id_from_device(hass, call)
+
+
+@pytest.mark.parametrize(
+    ("identifiers", "error"),
+    [
+        (None, "Device device-1 not found"),
+        ([("other_integration", "vehicle-1")], "No active vehicle found"),
+        ([(DOMAIN, "stale-vehicle")], "No active vehicle found"),
+    ],
+)
+def test_single_vehicle_rejects_invalid_explicit_target(
+    monkeypatch: pytest.MonkeyPatch,
+    identifiers: list[tuple[str, str]] | None,
+    error: str,
+) -> None:
+    with pytest.raises(HomeAssistantError, match=error):
+        _resolve(monkeypatch, identifiers, vehicle_ids=("vehicle-1",))
+
+
+def test_single_vehicle_accepts_matching_explicit_target(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert (
+        _resolve(monkeypatch, [(DOMAIN, "vehicle-1")], vehicle_ids=("vehicle-1",))
+        == "vehicle-1"
+    )
+
+
+def test_single_vehicle_preserves_no_target_shortcut(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert (
+        _resolve(monkeypatch, None, vehicle_ids=("vehicle-1",), device_id=None)
+        == "vehicle-1"
+    )
 
 
 def test_vehicle_id_resolution_ignores_vin_identifier(
