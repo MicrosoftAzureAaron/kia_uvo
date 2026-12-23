@@ -1,5 +1,13 @@
 <img src="https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=integration%20usage&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.kia_uvo.total">
 
+## Personal beta fork: limited maintenance
+
+The `personal-beta` branch is an experimental, limited-maintenance fork based on
+4.3.1, not an upstream release or a commitment to ongoing support. It retains the
+4.3.1 API dependency and contains only four service-validation fixes. Automated
+tests are not a completed real-world beta. See [BETA_TESTING.md](BETA_TESTING.md)
+for scope, test evidence, the pending seven-day observation period, and rollback.
+
 ## Code Maintainers Wanted
 
 I no longer have a Kia or Hyundai so don't maintain this like I used to. Others who are interested in jumping in are welcome to join the project! Even just pull requests are appreciated!

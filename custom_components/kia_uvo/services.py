@@ -89,7 +89,7 @@ SERVICE_SCHEMAS = {
             )
         },
         extra=vol.ALLOW_EXTRA,
-    )
+    ),
 }
 
 _LOGGER = logging.getLogger(__name__)
