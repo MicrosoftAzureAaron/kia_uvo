@@ -380,7 +380,7 @@ def async_unload_services(hass: HomeAssistant) -> None:
 
 def _get_vehicle_id_from_device(hass: HomeAssistant, call: ServiceCall) -> str:
     coordinators = list(hass.data[DOMAIN].keys())
-    if len(coordinators) == 1:
+    if len(coordinators) == 1 and ATTR_DEVICE_ID not in call.data:
         coordinator = cast(
             HyundaiKiaConnectDataUpdateCoordinator, hass.data[DOMAIN][coordinators[0]]
         )
