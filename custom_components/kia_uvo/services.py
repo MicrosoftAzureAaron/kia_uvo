@@ -69,6 +69,13 @@ SUPPORTED_SERVICES = (
 )
 
 SERVICE_SCHEMAS = {
+    SERVICE_SET_CHARGE_LIMIT: vol.Schema(
+        {
+            vol.Required("ac_limit"): vol.Coerce(int),
+            vol.Required("dc_limit"): vol.Coerce(int),
+        },
+        extra=vol.ALLOW_EXTRA,
+    ),
     SERVICE_SCHEDULE_CHARGING_AND_CLIMATE: vol.Schema(
         {
             vol.Optional(field): vol.Any(None, cv.boolean)
@@ -181,16 +188,9 @@ def async_setup_services(hass: HomeAssistant) -> bool:
     async def async_handle_set_charge_limit(call: ServiceCall) -> None:
         coordinator = _get_coordinator_from_device(hass, call)
         vehicle_id = _get_vehicle_id_from_device(hass, call)
-        ac = call.data.get("ac_limit")
-        dc = call.data.get("dc_limit")
-
-        if ac is not None and dc is not None:
-            await coordinator.async_set_charge_limits(vehicle_id, int(ac), int(dc))
-        else:
-            _LOGGER.error(
-                "%s - Unable to set charge limits. Both AC and DC value required, but not provided.",
-                DOMAIN,
-            )
+        await coordinator.async_set_charge_limits(
+            vehicle_id, call.data["ac_limit"], call.data["dc_limit"]
+        )
 
     async def async_handle_set_windows(call: ServiceCall) -> None:
         coordinator = _get_coordinator_from_device(hass, call)
