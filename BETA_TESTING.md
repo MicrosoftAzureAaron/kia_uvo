@@ -128,7 +128,26 @@ observe normal existing usage for seven consecutive days:
   observation window after the new version is installed.
 
 Acceptance requires actual dated observations, no attributable regression, and an
-explicit review. The seven-day period has not started as part of this work.
+explicit review. The initial local tests did not start that period.
+
+### Separately deployed beta record
+
+- Pinned installed source: `f93e1173f2d684cbbbc43c7e13bcd351fb09eef2`,
+  integration `4.3.2b1`, retaining API dependency `5.5.5`.
+- All 19 component modules imported successfully in the actual HA 2026.12.3
+  runtime before activation, without creating an HA instance or sending commands.
+- Component files were swapped while HA was stopped, after private backups.
+  HA restarted at **2026-12-23 23:08:39 UTC**.
+- Conservative observation start: **2026-12-23 23:09:32 UTC**; the entry was
+  loaded and existing config-entry/entity/device identities, user settings and
+  stored options matched the pre-beta snapshot.
+- No vehicle-control commands were sent. Normal existing polling is unchanged.
+- This is a manual pinned beta; Marketplace still associates the component with
+  upstream, and a manager update can overwrite it. No config entry was deleted.
+- Earliest possible full 168-hour endpoint: **2026-12-30 23:09:32 UTC**,
+  subject to uninterrupted observation of this build.
+- Actual end, live service-path evidence, elapsed reliability result and human
+  review remain **PENDING**. No upstream PR has been submitted.
 
 ## Deferred and out of scope
 
